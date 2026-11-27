@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Police Monitor - Tamil Detection</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #071426;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    background: #0c1c32;
+    padding: 22px 7%;
+    border-bottom: 2px solid #e63946;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: #ff4050;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+header span {
+    color: #9baec5;
+    font-size: 12px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #9baec5;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: #10243e;
+    border: 1px solid #263e5d;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    color: #ff4050;
+    margin-bottom: 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tab {
+    background: #1c304c;
+    color: white;
+}
+
+.tab.active {
+    background: #e63946;
+}
+
+.status {
+    text-align: center;
+    padding: 25px;
+    background: #091a2e;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.mic {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+#statusText {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#languageStatus {
+    color: #9baec5;
+    margin-top: 10px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.start {
+    background: #e63946;
+    color: white;
+}
+
+.stop {
+    background: #344a67;
+    color: white;
+}
+
+.clear {
+    background: #d6a22a;
+    color: #071426;
+}
+
+.upload-area {
+    border: 2px dashed #e63946;
+    background: #091a2e;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+}
+
+input[type=file] {
+    margin-top: 18px;
+    max-width: 100%;
+    color: #b9c9dc;
+}
+
+audio {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.transcript {
+    min-height: 130px;
+    padding: 18px;
+    background: #091a2e;
+    border-radius: 10px;
+    border: 1px solid #263e5d;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    color: #dce8f7;
+}
+
+.result {
+    text-align: center;
+    padding: 18px;
+    background: #091a2e;
+    border-radius: 10px;
+    font-weight: bold;
+    color: #ff4050;
+}
+
+.info {
+    color: #91a5bd;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+footer {
+    text-align: center;
+    color: #788ba4;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 17px;
+    }
+    .logo {
+        font-size: 17px;
+    }
+    .container {
+        padding: 12px;
+    }
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🚨 POLICE MONITOR</div>
+    <span>CAMPUS SAFETY SYSTEM</span>
+</header>
+
+<div class="container">
+
+<h1>Live Tamil Speech Detection</h1>
+<p class="subtitle">
+    Real-Time Voice & Audio Recognition
+</p>
+
+<div class="card">
+
+<h2>🎤 Voice Detection</h2>
+
+<div class="tabs">
+    <button class="tab active" id="liveTab"
+    onclick="switchMode('live')">
+        Live Microphone
+    </button>
+
+    <button class="tab" id="uploadTab"
+    onclick="switchMode('upload')">
+        Audio Upload
+    </button>
+</div>
+
+<div class="status">
+    <div class="mic">🎙️</div>
+    <div id="statusText">Ready to Detect</div>
+    <p id="languageStatus">
+        Select a detection method.
+    </p>
+</div>
+
+<!-- LIVE MICROPHONE -->
+
+<div id="liveSection">
+
+    <div class="buttons">
+        <button class="start" id="startMic">
+            ▶ Start Microphone
+        </button>
+
+        <button class="stop" id="stopMic">
+            ■ Stop
+        </button>
+    </div>
+
+    <p class="info">
+        Microphone permission is required.
+        Recording starts only after you press Start.
+    </p>
+
+</div>
+
+<!-- AUDIO UPLOAD -->
+
+<div id="uploadSection" style="display:none">
+
+    <div class="upload-area">
+
+        <h3>📁 Upload Audio File</h3>
+
+        <p style="color:#9baec5;margin-top:10px">
+            Select an MP3, WAV or WEBM audio file.
+        </p>
+
+        <input
+            type="file"
+            id="audioFile"
+            accept="audio/*"
+        >
+
+        <audio id="audioPlayer" controls
+        style="display:none"></audio>
+
+        <div class="buttons">
+            <button class="start" id="startUpload">
+                ▶ Detect Uploaded Audio
+            </button>
+
+            <button class="stop" id="stopUpload">
+                ■ Stop Audio
+            </button>
+        </div>
+
+    </div>
+
+    <p class="info">
+        The audio is played while the browser attempts
+        speech recognition. Recognition from uploaded
+        audio depends on browser support.
+    </p>
+
+</div>
+
+</div>
+
+<!-- TRANSCRIPT -->
+
+<div class="card">
+
+<h2>📝 Speech Transcript</h2>
+
+<div class="transcript" id="transcript">
+    Your recognized speech will appear here...
+</div>
+
+<div class="buttons">
+    <button class="clear" id="clearBtn">
+        Clear Transcript
+    </button>
+</div>
+
+</div>
+
+<!-- RESULT -->
+
+<div class="card">
+
+<h2>📊 Detection Result</h2>
+
+<div class="result" id="result">
+    Waiting for speech...
+</div>
+
+<p class="info">
+    Tamil is detected by checking whether the
+    recognized transcript contains Tamil Unicode
+    characters. This is language detection, not
+    personal identity detection.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>🔐 Privacy Notice</h2>
+
+<p class="info">
+    Microphone access requires user permission.
+    Audio upload is initiated by the user.
+    Some browser speech recognition services send
+    audio to a remote service for processing.
+    Do not upload private recordings without consent.
+</p>
+
+</div>
+
+</div>
+
+<footer>
+POLICE MONITOR © 2026 | Tamil Speech Detection
+</footer>
+
+<script>
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+const statusText =
+    document.getElementById("statusText");
+
+const languageStatus =
+    document.getElementById("languageStatus");
+
+const transcriptBox =
+    document.getElementById("transcript");
+
+const resultBox =
+    document.getElementById("result");
+
+const audioPlayer =
+    document.getElementById("audioPlayer");
+
+const audioFile =
+    document.getElementById("audioFile");
+
+let recognition = null;
+let mode = "live";
+let running = false;
+let finalText = "";
+let currentAudioURL = null;
+let audioTrack = null;
+let audioStream = null;
+
+const tamilPattern = /[\u0B80-\u0BFF]/;
+
+function createRecognition() {
+
+    if (!SpeechRecognition) {
+        throw new Error(
+            "Speech Recognition is not supported. Use Google Chrome."
+        );
+    }
+
+    const rec = new SpeechRecognition();
+
+    rec.lang = "ta-IN";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = function() {
+
+        running = true;
+
+        statusText.innerText = "🔴 Listening...";
+        languageStatus.innerText =
+            "Tamil speech recognition is active.";
+
+    };
+
+    rec.onresult = function(event) {
+
+        let interim = "";
+
+        for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+        ) {
+
+            const text =
+                event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                finalText += text + " ";
+            } else {
+                interim += text;
+            }
+
+        }
+
+        const fullText = finalText + interim;
+
+        transcriptBox.innerText =
+            fullText || "Listening...";
+
+        if (tamilPattern.test(fullText)) {
+
+            statusText.innerText =
+                "🟢 Tamil Speech Detected";
+
+            languageStatus.innerText =
+                "Tamil characters found in transcript.";
+
+            resultBox.innerText =
+                "🟢 TAMIL SPEECH DETECTED";
+
+        } else if (fullText.trim()) {
+
+            statusText.innerText =
+                "Speech Received";
+
+            languageStatus.innerText =
+                "Tamil not confirmed in the transcript.";
+
+            resultBox.innerText =
+                "🟡 TAMIL NOT CONFIRMED";
+
+        }
+
+    };
+
+    rec.onerror = function(event) {
+
+        running = false;
+
+        statusText.innerText = "Recognition Error";
+
+        const errors = {
+            "not-allowed": "Microphone permission denied.",
+            "no-speech": "No speech detected.",
+            "network": "Network error. Check internet.",
+            "audio-capture": "Audio input is unavailable.",
+            "language-not-supported": "Tamil language is unavailable."
+        };
+
+        languageStatus.innerText =
+            errors[event.error] || event.error;
+
+    };
+
+    rec.onend = function() {
+
+        running = false;
+
+        if (statusText.innerText === "🔴 Listening...") {
+            statusText.innerText = "Recognition stopped";
+            languageStatus.innerText =
+                "Press Start to listen again.";
+        }
+
+    };
+
+    return rec;
+}
+
+function switchMode(selected) {
+
+    if (running) {
+        stopAll();
+    }
+
+    mode = selected;
+
+    document.getElementById("liveSection").style.display =
+        selected === "live" ? "block" : "none";
+
+    document.getElementById("uploadSection").style.display =
+        selected === "upload" ? "block" : "none";
+
+    document.getElementById("liveTab").classList.toggle(
+        "active", selected === "live"
+    );
+
+    document.getElementById("uploadTab").classList.toggle(
+        "active", selected === "upload"
+    );
+
+    statusText.innerText = "Ready to Detect";
+
+    languageStatus.innerText =
+        selected === "live"
+        ? "Ready for microphone input."
+        : "Upload an audio file to begin.";
+
+}
+
+function resetTranscript() {
+
+    finalText = "";
+
+    transcriptBox.innerText =
+        "Your recognized speech will appear here...";
+
+    resultBox.innerText = "Waiting for speech...";
+
+    statusText.innerText = "Ready to Detect";
+
+    languageStatus.innerText = "Waiting for voice input.";
+
+}
+
+function stopAll() {
+
+    if (recognition && running) {
+        try {
+            recognition.stop();
+        } catch(e) {}
+    }
+
+    running = false;
+
+    if (audioPlayer) {
+        audioPlayer.pause();
+    }
+
+    if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+    }
+
+    audioTrack = null;
+
+    statusText.innerText = "Stopped";
+    languageStatus.innerText = "Detection stopped.";
+
+}
+
+// LIVE MICROPHONE
+
+document.getElementById("startMic").onclick =
+async function() {
+
+    if (running) return;
+
+    stopAll();
+
+    resetTranscript();
+
+    try {
+
+        if (!SpeechRecognition) {
+            throw new Error(
+                "Use a supported version of Google Chrome."
+            );
+        }
+
+        // Request microphone permission
+        const stream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+        // Close permission stream; browser recognition
+        // will request its own microphone access.
+        stream.getTracks().forEach(track => track.stop());
+
+        recognition = createRecognition();
+
+        recognition.start();
+
+    } catch(error) {
+
+        statusText.innerText = "Unable to Start";
+
+        languageStatus.innerText = error.message;
+
+    }
+
+};
+
+document.getElementById("stopMic").onclick =
+function() {
+
+    if (recognition && running) {
+        recognition.stop();
+    }
+
+};
+
+// AUDIO UPLOAD
+
+audioFile.onchange = function() {
+
+    const file = audioFile.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("audio/")) {
+        languageStatus.innerText =
+            "Please select a valid audio file.";
+        return;
+    }
+
+    if (currentAudioURL) {
+        URL.revokeObjectURL(currentAudioURL);
+    }
+
+    currentAudioURL = URL.createObjectURL(file);
+
+    audioPlayer.src = currentAudioURL;
+    audioPlayer.style.display = "block";
+
+    languageStatus.innerText =
+        "Audio loaded: " + file.name;
+
+    statusText.innerText = "Audio Ready";
+
+};
+
+document.getElementById("startUpload").onclick =
+async function() {
+
+    if (!audioFile.files.length) {
+
+        languageStatus.innerText =
+            "Please upload an audio file first.";
+
+        return;
+
+    }
+
+    if (running) return;
+
+    stopAll();
+    resetTranscript();
+
+    try {
+
+        if (!SpeechRecognition) {
+            throw new Error(
+                "Speech Recognition is not supported."
+            );
+        }
+
+        const capture =
+            audioPlayer.captureStream ||
+            audioPlayer.mozCaptureStream;
+
+        if (!capture) {
+            throw new Error(
+                "Your browser cannot capture uploaded audio. Try desktop Chrome."
+            );
+        }
+
+        // Wait until audio is ready
+        if (audioPlayer.readyState < 2) {
+            await new Promise((resolve, reject) => {
+                audioPlayer.addEventListener(
+                    "canplay",
+                    resolve,
+                    {once: true}
+                );
+
+                audioPlayer.addEventListener(
+                    "error",
+                    reject,
+                    {once: true}
+                );
+            });
+        }
+
+        audioStream = capture.call(audioPlayer);
+
+        audioTrack = audioStream.getAudioTracks()[0];
+
+        if (!audioTrack) {
+            throw new Error(
+                "Could not capture the audio track."
+            );
+        }
+
+        recognition = createRecognition();
+
+        // Recognize the uploaded audio track
+        recognition.start(audioTrack);
+
+        await audioPlayer.play();
+
+    } catch(error) {
+
+        stopAll();
+
+        statusText.innerText = "Upload Recognition Error";
+
+        languageStatus.innerText = error.message;
+
+    }
+
+};
+
+document.getElementById("stopUpload").onclick =
+function() {
+
+    stopAll();
+
+};
+
+document.getElementById("clearBtn").onclick =
+function() {
+
+    if (running) stopAll();
+
+    resetTranscript();
+
+};
+
+audioPlayer.onended = function() {
+
+    if (recognition && running) {
+        recognition.stop();
+    }
+
+    statusText.innerText = "Audio Completed";
+
+    languageStatus.innerText =
+        "Audio playback has finished.";
+
+};
+
+</script>
+
+</body>
+</html>
